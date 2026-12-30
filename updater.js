@@ -3,7 +3,7 @@ function drUpdater(){
  const ver=$("drVer"),shr=$("drShare"),fl=$("drUfl"),btn=$("drUbtn"),ph=$("drUph"),pt=$("drUpt");
  const C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.AppUpdater,native=!!(C&&C.isNativePlatform&&C.isNativePlatform()&&P);
  const NAME="Daily Editing",WEB=location.href.split("#")[0];
- ver.textContent=NAME;
+ ver.textContent="";
  shr.onclick=async()=>{
   if(native){try{await P.share();return}catch(e){}}
   try{if(navigator.share){await navigator.share({title:NAME,url:WEB});return}}catch(e){return}
@@ -35,6 +35,6 @@ function drUpdater(){
   if(pend){try{const i=await P.info();if(i.canInstall){pend=false;can=true;go(false);return}}catch(e){}}
   if(Date.now()-(+lsGet("drChk","0")||0)>5*1000)check()});
  setInterval(()=>{if(!document.hidden)check()},5*1000);
- P.info().then(i=>{cur=i;ver.textContent=NAME+" v"+i.versionName}).catch(()=>{});
+ P.info().then(i=>{cur=i;ver.textContent="v"+i.versionName}).catch(()=>{});
  setTimeout(check,4000)}
 drUpdater();

@@ -22,6 +22,9 @@ import java.util.HashMap;
 import java.util.Map;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
+import com.yausername.ffmpeg.FFmpeg;
+import com.yausername.youtubedl_android.YoutubeDL;
+import com.yausername.youtubedl_android.YoutubeDLRequest;
 
 public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle s) {
@@ -41,22 +44,38 @@ public class MainActivity extends BridgeActivity {
             new Thread(() -> {
                 try {
                     if (!url.startsWith("https://")) throw new Exception("https লিংক দিন");
-                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                    c.setConnectTimeout(20000); c.setReadTimeout(30000);
-                    String type = String.valueOf(c.getContentType());
-                    if (c.getResponseCode() != 200 || type.startsWith("text/")) throw new Exception("এটা ভিডিও ফাইলের সরাসরি লিংক নয়");
-                    File f = new File(getCacheDir(), "link.mp4");
-                    long len = c.getContentLengthLong(), n = 0; int last = -2;
-                    try (java.io.InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(f)) {
-                        byte[] buf = new byte[65536]; int r;
-                        while ((r = in.read(buf)) > 0) {
-                            o.write(buf, 0, r); n += r;
-                            int p = len > 0 ? (int) (n * 100 / len) : -1;
-                            if (p != last) { last = p; js(p, "", ""); }
-                        }
+                    js(-1, "", "");
+                    YoutubeDL.getInstance().init(getApplicationContext());
+                    FFmpeg.getInstance().init(getApplicationContext());
+                    android.content.SharedPreferences sp = getSharedPreferences("ytdl", 0);
+                    if (System.currentTimeMillis() - sp.getLong("up", 0) > 86400000L) {
+                        try {
+                            YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(), YoutubeDL.UpdateChannel._STABLE);
+                            sp.edit().putLong("up", System.currentTimeMillis()).apply();
+                        } catch (Exception ignored) { }
                     }
-                    js(100, "file://" + f.getAbsolutePath(), "");
-                } catch (Exception e) { js(0, "", "নামানো গেল না: " + e.getMessage()); }
+                    File dir = new File(getCacheDir(), "link");
+                    dir.mkdirs();
+                    for (File f : dir.listFiles()) f.delete();
+                    YoutubeDLRequest r = new YoutubeDLRequest(url);
+                    r.addOption("--no-playlist");
+                    r.addOption("-f", "bv*[height<=720][vcodec^=avc]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b");
+                    r.addOption("--merge-output-format", "mp4");
+                    r.addOption("-o", dir.getAbsolutePath() + "/video.%(ext)s");
+                    YoutubeDL.getInstance().execute(r, "link", (p, eta, line) -> {
+                        if (p >= 0) js(Math.round(p), "", "");
+                        return kotlin.Unit.INSTANCE;
+                    });
+                    File out = null;
+                    for (File f : dir.listFiles()) if (out == null || f.length() > out.length()) out = f;
+                    if (out == null) throw new Exception("ভিডিও পাওয়া যায়নি");
+                    js(100, "file://" + out.getAbsolutePath(), "");
+                } catch (Exception e) {
+                    String t = String.valueOf(e.getMessage());
+                    int i = t.lastIndexOf("ERROR:");
+                    if (i >= 0) t = t.substring(i);
+                    js(0, "", "নামানো গেল না: " + (t.length() > 200 ? t.substring(0, 200) : t));
+                }
             }).start();
         }
         private final java.util.Map<String, java.io.OutputStream> os = new java.util.HashMap<>();
@@ -82,14 +101,14 @@ public class MainActivity extends BridgeActivity {
             catch (Exception e) { toast("সেভ করতে সমস্যা: " + e.getMessage()); }
         }
 
-        @JavascriptInterface public void end(String id) {
+        @JavascriptInterface public void end(String id, boolean quiet) {
             try {
                 OutputStream o = os.remove(id);
                 if (o == null) { toast("সেভ হয়নি"); return; }
                 o.flush(); o.close();
                 String w = where.remove(id);
                 uris.remove(id);
-                toast(w == null ? "✅ ডাউনলোড হয়েছে — Downloads/DailyEditing ফোল্ডারে" : "✅ সেভ হয়েছে: " + w);
+                if (!quiet) toast(w == null ? "✅ ডাউনলোড হয়েছে — Downloads/DailyEditing ফোল্ডারে" : "✅ সেভ হয়েছে: " + w);
             } catch (Exception e) { toast("সেভ শেষ করা যায়নি: " + e.getMessage()); }
         }
 

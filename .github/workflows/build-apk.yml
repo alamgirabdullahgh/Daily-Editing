@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: |
           rm -rf node_modules package.json package-lock.json android
-          mkdir www && cp index.html updater.js assets/lame.min.js assets/icon.png www/
+          mkdir www && cp index.html updater.js assets/lame.min.js assets/icon.png assets/*.woff2 www/
           echo '{"appId":"com.dailyediting.studio","appName":"Daily Editing","webDir":"www"}' > capacitor.config.json
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
@@ -46,7 +46,7 @@ jobs:
           g=re.sub(r'versionCode \d+','versionCode '+str(100+${{ github.run_number }}),g,count=1)
           g=re.sub(r'versionName "[^"]*"','versionName "1.0.${{ github.run_number }}"',g,count=1)
           g=g.replace('buildTypes {','buildTypes {\n        release {\n            signingConfig signingConfigs.fixed\n        }',1) if False else g
-          g+='\nandroid {\n  signingConfigs { fixed { storeFile file("de.keystore"); storePassword System.getenv("KS_PASS"); keyAlias "dailyediting"; keyPassword System.getenv("KS_PASS") } }\n  buildTypes { release { signingConfig signingConfigs.fixed } }\n  lint { checkReleaseBuilds false }\n}\n'
+          g+='\nandroid {\n  signingConfigs { fixed { storeFile file("de.keystore"); storePassword System.getenv("KS_PASS"); keyAlias "dailyediting"; keyPassword System.getenv("KS_PASS") } }\n  buildTypes { release { signingConfig signingConfigs.fixed } }\n  lint { checkReleaseBuilds false }\n  defaultConfig { ndk { abiFilters "arm64-v8a", "armeabi-v7a" } }\n  packagingOptions { jniLibs { useLegacyPackaging true }\n    resources { excludes += ["META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES"] } }\n}\ndependencies {\n  implementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")\n  implementation "io.github.junkfood02.youtubedl-android:library:0.18.1"\n  implementation "io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1"\n}\n'
           open(p,'w').write(g)
           p='android/app/src/main/AndroidManifest.xml';m=open(p).read()
           perms=''.join('    <uses-permission android:name="android.permission.%s" />\n'%x for x in ['REQUEST_INSTALL_PACKAGES','UPDATE_PACKAGES_WITHOUT_USER_ACTION','RECEIVE_BOOT_COMPLETED','WAKE_LOCK','FOREGROUND_SERVICE','FOREGROUND_SERVICE_DATA_SYNC','POST_NOTIFICATIONS'])
