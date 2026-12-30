@@ -31,7 +31,10 @@ button,.btn{border:1px solid var(--line);border-radius:12px;background:var(--car
 details{border:1px solid var(--soft);border-radius:12px;margin:5px 0;padding:0 10px}summary{padding:9px 0;font-weight:700;cursor:pointer}details[open]{padding-bottom:8px}
 label{display:inline-flex;gap:5px;align-items:center}
 #pg{padding-top:8px}#st{display:block;font-size:13px;min-height:20px}.bar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
-.act{display:flex;gap:10px;margin-top:8px}.act>*{flex:1;background:var(--p);border-color:var(--p);color:#fff;padding:11px 6px}
+.act{display:flex;gap:6px;margin-top:8px}.act button{flex:1;width:0;background:var(--p);border-color:var(--p);color:#fff;padding:11px 2px;font-size:11.5px;letter-spacing:-.01em;white-space:nowrap}
+.fld{flex:1;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}.fld b{padding:8px 12px;background:var(--bg)}.fld input{border:0!important;flex:1;width:0;text-align:center}
+#rs{flex:1}#sheet{position:fixed;inset:auto 0 calc(60px + env(safe-area-inset-bottom));max-width:660px;margin:auto;max-height:65%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:10px;z-index:20}
+#txw{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:6px}#txt{flex:1;resize:none;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;height:calc(60px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);font-size:12px;padding:4px}nav b{display:block;font-size:20px;line-height:26px}nav .on{color:var(--p);background:var(--pl)}
 #drVer{font-size:11px;color:var(--mute);margin-left:auto}
@@ -51,51 +54,55 @@ nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);fon
 </style>
 <header><img src="icon.png" alt=""><span>Daily Editing</span><small id="drVer"></small></header>
 <main>
-<section id="v" class="on">
-<div class="view"><video id="vid" controls playsinline></video><label class="ph" for="vf" id="vph">Preview Screen<b>SELECT VIDEO</b><em>No Upload · No Sign Up · No Limit</em></label>
-<div id="res" hidden><div class="rh"><b id="cnt"></b><button id="each">⬇ Download All</button><button id="all">🗜 ZIP</button><button id="back" aria-label="বন্ধ">✕</button></div><div id="grid"></div></div></div>
-<input type="file" id="vf" accept="video/*" hidden>
-<div class="opts">
-<div class="row"><input class="grow" type="url" id="ln" placeholder="YouTube, Facebook বা ভিডিওর লিংক"><button id="lnb">লিংক থেকে আনো</button></div>
-<div class="row"><label>শুরু <input type="number" id="vs" value="0" step="0.1" min="0"></label><label>শেষ <input type="number" id="ve" step="0.1"></label><label class="btn" for="vf">অন্য ভিডিও</label></div>
-<div class="row"><label>প্রতি সেকেন্ডে ছবি <input type="number" id="fps" value="30" min="0.1" max="120"></label><select id="ff"><option value="jpeg">JPG</option><option value="png">PNG</option></select><button id="stop">⏹ থামাও</button></div>
-<details><summary>ভিডিও কাটা ও বদলানো</summary><div class="row"><label>গতি <select id="sp"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label><label>ফিল্টার <select id="vfl"><option value="none">নেই</option><option value="grayscale(1)">সাদাকালো</option><option value="sepia(1)">সেপিয়া</option><option value="brightness(1.3)">উজ্জ্বল</option><option value="contrast(1.4)">কনট্রাস্ট</option></select></label><label><input type="checkbox" id="mute">শব্দ বন্ধ</label></div><div class="row"><button id="vx">ভিডিও সেভ</button><button id="va">WAV সেভ</button></div></details>
-<details><summary>ভিডিও জোড়া লাগানো</summary><input type="file" id="vj" accept="video/*" multiple><button id="vjx">জোড়া লাগিয়ে সেভ</button></details>
-</div>
+<section class="on">
+<div class="view"><video id="vid" controls playsinline></video><audio id="aud" controls></audio><canvas id="cv" width="0" height="0" hidden></canvas>
+<label class="ph" for="vf" id="ph">Preview Screen<b>SELECT VIDEO / IMAGE / AUDIO</b><em>No Upload · No Sign Up · No Limit</em></label>
+<div id="res" hidden><div class="rh"><b id="cnt"></b><button id="each">⬇ Download All</button><button id="all">🗜 ZIP</button><button id="back" aria-label="বন্ধ">✕</button></div><div id="grid"></div></div>
+<div id="txw" hidden><div class="rh"><b>Text</b><button id="tcp">Copy</button><button id="tsv">Save</button><button id="tcl" aria-label="বন্ধ">✕</button></div><textarea id="txt"></textarea></div></div>
+<input type="file" id="vf" accept="video/*,image/*,audio/*" hidden><input type="file" id="pick" hidden>
+<div class="row"><input class="grow" type="url" id="ln" placeholder="ভিডিও বা অডিওর লিংক"><button id="lnb">আনো</button></div>
+<div class="row"><label class="fld" data-m="v"><b>FPS</b><input type="number" id="fps" value="1" min="0.1" max="120"></label><label class="fld" data-m="i"><b>Text</b><input type="text" id="tx" placeholder="ছবির লেখা"></label><button id="rs">🔄 Reset</button></div>
 <div id="pg" role="status"><span id="st"></span><div class="bar"><i id="bi"></i></div></div>
-<div class="act"><button id="fr">ভিডিও থেকে ছবি</button><button id="vm">ভিডিও থেকে MP3</button></div></section>
-
-<section id="a">
-<div class="view"><audio id="aud" controls></audio><label class="ph" for="af" id="aph">Preview Screen<b>SELECT AUDIO / VIDEO</b><em>No Upload · No Sign Up · No Limit</em></label></div>
-<input type="file" id="af" accept="audio/*,video/*" hidden>
-<div class="opts"><div class="row"><label>শুরু <input type="number" id="as" value="0" step="0.1" min="0"></label><label>শেষ <input type="number" id="ae" step="0.1"></label><label class="btn" for="af">অন্য ফাইল</label></div>
+<div class="act" data-m="v"><button id="fr">Video to Image</button><button id="vm">Video to MP3</button><button id="vt">Video to Text</button></div>
+<div class="act" data-m="i"><button id="iv">Image to Video</button><button id="im">MP3 with Image</button><button id="ix">Add Text</button></div>
+<div class="act" data-m="a"><button id="av">MP3 with Video</button><button id="ai">MP3 with Image</button><button id="at">MP3 to Text</button></div>
+</section></main>
+<div id="sheet" hidden>
+<div class="row"><label class="btn" for="vf">অন্য ফাইল</label></div>
+<div class="row" data-m="v a"><label>শুরু <input type="number" id="vs" value="0" step="0.1" min="0"></label><label>শেষ <input type="number" id="ve" step="0.1"></label></div>
+<div class="row" data-m="v a"><label>কথার ভাষা <select id="lang"><option value="bengali">বাংলা</option><option value="english">English</option><option value="arabic">আরবি</option></select></label><label>মান <select id="model"><option value="base">সাধারণ</option><option value="small">ভালো (বড় ডাউনলোড)</option></select></label></div>
+<div data-m="v">
+<div class="row"><label>ছবির ধরন <select id="ff"><option value="jpeg">JPG</option><option value="png">PNG</option></select></label><button id="stop">⏹ থামাও</button></div>
+<details><summary>ভিডিও কাটা ও বদলানো</summary><div class="row"><label>গতি <select id="sp"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label><label>ফিল্টার <select id="vfl"><option value="none">নেই</option><option value="grayscale(1)">সাদাকালো</option><option value="sepia(1)">সেপিয়া</option><option value="brightness(1.3)">উজ্জ্বল</option><option value="contrast(1.4)">কনট্রাস্ট</option></select></label><label><input type="checkbox" id="mute">শব্দ বন্ধ</label></div><div class="row"><button id="vx">ভিডিও সেভ</button><button id="va">WAV সেভ</button></div></details>
+<details><summary>ভিডিও জোড়া লাগানো</summary><input type="file" id="vj" accept="video/*" multiple><button id="vjx">জোড়া লাগিয়ে সেভ</button></details></div>
+<div data-m="a">
 <div class="row"><label>ভলিউম % <input type="number" id="vol" value="100" min="0"></label><label><input type="checkbox" id="rev">উল্টো</label></div>
 <div class="row"><label>ফেড ইন <input type="number" id="fi" value="0" min="0"></label><label>ফেড আউট <input type="number" id="fo" value="0" min="0"></label></div>
+<div class="row"><button id="am">MP3 সেভ</button><button id="ax">WAV সেভ</button></div>
 <details><summary>একাধিক অডিও</summary><input type="file" id="aj" accept="audio/*,video/*" multiple><div class="row"><button id="ajx">পরপর জোড়া</button><button id="amx">একসাথে মিশ্রণ</button></div></details></div>
-<div class="act"><button id="am">MP3 সেভ</button><button id="ax">WAV সেভ</button></div></section>
-
-<section id="i">
-<div class="view"><canvas id="cv" width="0" height="0"></canvas><label class="ph" for="if" id="iph">Preview Screen<b>SELECT IMAGE</b><em>No Upload · No Sign Up · No Limit</em></label></div>
-<input type="file" id="if" accept="image/*" hidden>
-<div class="opts"><div class="row"><button id="rot">⟳ ঘোরাও</button><button id="flip">⇋ আয়না</button><label class="btn" for="if">অন্য ছবি</label></div>
-<details><summary>রং ও আলো</summary><label>উজ্জ্বলতা <input type="range" id="br" min="0" max="200" value="100"></label><br><label>কনট্রাস্ট <input type="range" id="co" min="0" max="200" value="100"></label><br><label>রং <input type="range" id="sa" min="0" max="200" value="100"></label></details>
-<details><summary>কাটা, মাপ ও লেখা</summary><div class="row"><label>কাটো % <input type="number" id="cr" value="0" min="0" max="45"></label><label>চওড়া <input type="number" id="wd"></label></div><div class="row"><label class="grow">লেখা <input type="text" class="grow" id="tx"></label></div></details></div>
-<div class="act"><select id="if2" style="flex:0 0 90px;background:var(--card);color:var(--ink)"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select><button id="ix">ছবি সেভ</button></div></section>
-</main>
-<nav><button class="on" data-t="v"><b>🎬</b>ভিডিও</button><button data-t="a"><b>🎵</b>অডিও</button><button data-t="i"><b>🖼️</b>ছবি</button><button id="drShare"><b>🔗</b>শেয়ার</button></nav>
+<div data-m="i">
+<div class="row"><label>ভিডিও কত সেকেন্ড <input type="number" id="dur" value="10" min="1"></label></div>
+<div class="row"><button id="rot">⟳ ঘোরাও</button><button id="flip">⇋ আয়না</button><select id="if2"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select></div>
+<details><summary>রং, আলো ও মাপ</summary><label>উজ্জ্বলতা <input type="range" id="br" min="0" max="200" value="100"></label><br><label>কনট্রাস্ট <input type="range" id="co" min="0" max="200" value="100"></label><br><label>রং <input type="range" id="sa" min="0" max="200" value="100"></label><div class="row"><label>কাটো % <input type="number" id="cr" value="0" min="0" max="45"></label><label>চওড়া <input type="number" id="wd"></label></div></details></div>
+</div>
+<nav><button id="opt"><b>⚙️</b>অপশন</button><button id="home" class="on"><b>🏠</b>হোম</button><button id="drShare"><b>🔗</b>Share</button></nav>
 <div class="dr-ufl" id="drUfl" hidden><button class="dr-ubtn" id="drUbtn" type="button"><span class="ph2" id="drUph">Update</span><span class="pt" id="drUpt"></span></button></div>
 <script src="lame.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),say=(t,p)=>{$('st').textContent=t+(p==null?'':' — '+Math.round(p)+'%');if(p!=null)$('bi').style.width=p+'%'};
-document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button[data-t],section').forEach(e=>e.classList.remove('on'));b.classList.add('on');const s=$(b.dataset.t);s.classList.add('on');s.insertBefore($('pg'),s.querySelector('.act'))});
+let mode;function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.split(' ').includes(m))}setMode('v');
+$('opt').onclick=()=>$('sheet').hidden=!$('sheet').hidden;$('home').onclick=()=>$('sheet').hidden=true;$('rs').onclick=()=>location.reload();
 async function save(blob,name,quiet){say('সেভ হচ্ছে: '+name,0);
 if(window.DRDl){const id='f'+Date.now()+Math.random();DRDl.begin(id,name,blob.type);for(let o=0;o<blob.size;o+=1572864){const u=new Uint8Array(await blob.slice(o,o+1572864).arrayBuffer());let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));DRDl.chunk(id,btoa(s));say('সেভ হচ্ছে: '+name,Math.min(100,(o+1572864)/blob.size*100))}DRDl.end(id,!!quiet);return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const blobOf=(c,t)=>new Promise(r=>c.toBlob(r,'image/'+t,.92));
 let busy=false,cancel=false;
 async function run(f){if(busy)return say('আগের কাজটা চলছে');busy=true;cancel=false;$('bi').style.width='0';try{await f()}catch(e){say('হয়নি: '+e.message)}busy=false}
-function setMedia(el,file,src,end,ph){el.file=file;el.onloadedmetadata=()=>{if(isFinite(el.duration))$(end).value=el.duration.toFixed(2)};el.src=src;$(ph).hidden=true}
-function load(input,el,end,ph){$(input).onchange=e=>{const f=e.target.files[0];if(f){setMedia($(el),f,URL.createObjectURL(f),end,ph);if(el=='vid')$('res').hidden=true}}}
-load('vf','vid','ve','vph');load('af','aud','ae','aph');
+const kind=f=>{const t=f.type||'',n=f.name||'';return t.startsWith('image/')||/\.(jpe?g|png|webp|gif)$/i.test(n)?'i':t.startsWith('audio/')||/\.(mp3|m4a|wav|ogg|opus|aac|flac)$/i.test(n)?'a':'v'};
+async function open_(file,src,k=kind(file)){const bmp=k=='i'?await createImageBitmap(file):null;
+for(const el of[$('vid'),$('aud')]){el.pause();el.removeAttribute('src');el.file=null}$('cv').hidden=k!='i';$('res').hidden=$('txw').hidden=$('sheet').hidden=true;$('ph').hidden=true;$('vs').value=0;$('ve').value='';setMode(k);
+if(bmp){img=bmp;turn=0;mir=false;$('wd').value='';draw();return}
+img=null;const el=$(k=='v'?'vid':'aud');el.file=file;el.onloadedmetadata=()=>{if(isFinite(el.duration))$('ve').value=el.duration.toFixed(2)};el.src=src||URL.createObjectURL(file)}
+$('vf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run(async()=>{await open_(f);say('')})};
 const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<1e-4&&v.readyState>1)return r();v.onseeked=()=>r();v.currentTime=t});
 function range(s,e,el){if(!el.file)throw Error('আগে ফাইল দিন');const a=+$(s).value,b=+$(e).value;if(!(b>a&&a>=0))throw Error('শুরু ও শেষের সময় ঠিক করুন');return[a,b]}
 
@@ -163,25 +170,51 @@ for(let i=0,k=0;i<b.length;i+=1152,k++){out.push(enc.encodeBuffer(...pcm.map(p=>
 out.push(enc.flush());return new Blob(out,{type:'audio/mpeg'})}
 $('vm').onclick=()=>run(async()=>{const[a,b]=range('vs','ve',$('vid'));await save(await audio($('vid').file,a,b,{mp3:true}),'audio.mp3');say('MP3 সেভ হয়েছে',100)});
 const aopt=()=>({vol:$('vol').value/100,fi:+$('fi').value,fo:+$('fo').value,rev:$('rev').checked});
-$('am').onclick=()=>run(async()=>{const[a,b]=range('as','ae',$('aud'));await save(await audio($('aud').file,a,b,{...aopt(),mp3:true}),'audio.mp3');say('MP3 সেভ হয়েছে',100)});
+$('am').onclick=()=>run(async()=>{const[a,b]=range('vs','ve',$('aud'));await save(await audio($('aud').file,a,b,{...aopt(),mp3:true}),'audio.mp3');say('MP3 সেভ হয়েছে',100)});
 $('va').onclick=()=>run(async()=>{const[a,b]=range('vs','ve',$('vid'));await save(await audio($('vid').file,a,b),'audio.wav');say('অডিও সেভ হয়েছে')});
-$('ax').onclick=()=>run(async()=>{const[a,b]=range('as','ae',$('aud'));await save(await audio($('aud').file,a,b,{vol:$('vol').value/100,fi:+$('fi').value,fo:+$('fo').value,rev:$('rev').checked}),'audio.wav');say('অডিও সেভ হয়েছে')});
+$('ax').onclick=()=>run(async()=>{const[a,b]=range('vs','ve',$('aud'));await save(await audio($('aud').file,a,b,{vol:$('vol').value/100,fi:+$('fi').value,fo:+$('fo').value,rev:$('rev').checked}),'audio.wav');say('অডিও সেভ হয়েছে')});
 
 let img,turn=0,mir=false;const cv=$('cv');
 function draw(){if(!img)return;const p=Math.min(45,Math.max(0,+$('cr').value))/100,sw=img.width*(1-2*p),sh=img.height*(1-2*p),q=turn%2,W=Math.min(8000,+$('wd').value||Math.round(q?sh:sw)),k=W/(q?sh:sw),H=Math.round((q?sw:sh)*k),x=cv.getContext('2d');
 cv.width=W;cv.height=H;x.filter=`brightness(${$('br').value}%) contrast(${$('co').value}%) saturate(${$('sa').value}%)`;x.save();x.translate(W/2,H/2);if(mir)x.scale(-1,1);x.rotate(turn*Math.PI/2);x.drawImage(img,img.width*p,img.height*p,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k);x.restore();
 x.filter='none';x.font=`bold ${W/16}px system-ui`;x.textAlign='center';x.lineWidth=W/150;x.strokeText($('tx').value,W/2,H-W/20);x.fillStyle='#fff';x.fillText($('tx').value,W/2,H-W/20)}
-$('if').onchange=async e=>{if(!e.target.files[0])return;img=await createImageBitmap(e.target.files[0]);$('iph').hidden=true;turn=0;mir=false;$('wd').value='';draw()};
 ['br','co','sa','cr','wd','tx'].forEach(i=>$(i).oninput=draw);
 $('rot').onclick=()=>{turn=(turn+1)%4;draw()};$('flip').onclick=()=>{mir=!mir;draw()};
-$('ix').onclick=()=>run(async()=>{if(!img)throw Error('আগে ছবি দিন');const t=$('if2').value;await save(await blobOf(cv,t),'image.'+(t=='jpeg'?'jpg':t));say('ছবি সেভ হয়েছে',100)});
+$('ix').onclick=()=>run(async()=>{if(!img)throw Error('আগে ছবি দিন');if(!$('tx').value.trim())throw Error('আগে Text ঘরে লেখা দিন');const t=$('if2').value;await save(await blobOf(cv,t),'image.'+(t=='jpeg'?'jpg':t));say('ছবি সেভ হয়েছে',100)});
 
 let got;window.drFetch=(p,path,err)=>{if(err)got[1](Error(err));else if(path)got[0](path);else say(p<0?'লিংক খোঁজা হচ্ছে, প্রথমবার একটু সময় লাগে…':'লিংক থেকে নামছে',p<0?null:p)};
 $('lnb').onclick=()=>run(async()=>{let u=($('ln').value.match(/https:\/\/\S+/)||[])[0];if(!u)throw Error('https দিয়ে শুরু হওয়া লিংক দিন');
 say('লিংক খোঁজা হচ্ছে…',0);let blob,src;
-if(window.DRDl){const path=await new Promise((o,n)=>{got=[o,n];DRDl.fetch(u)});src=Capacitor.convertFileSrc(path)+'?'+Date.now();say('ভিডিও খোলা হচ্ছে',100);blob=await(await fetch(src)).blob()}
+if(window.DRDl){const path=await new Promise((o,n)=>{got=[o,n];DRDl.fetch(u)});src=Capacitor.convertFileSrc(path)+'?'+Date.now();say('ভিডিও খোলা হচ্ছে',100);blob=await(await fetch(src)).blob();blob.name=path}
 else{const d=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);if(d)u=`https://drive.usercontent.google.com/download?id=${d[1]}&export=download&confirm=t`;
-const r=await fetch(u).catch(()=>null);if(!r||!r.ok||/text\/html/.test(r.headers.get('content-type')))throw Error('YouTube বা Facebook লিংক শুধু ইনস্টল করা অ্যাপে কাজ করে');blob=await r.blob();src=URL.createObjectURL(blob)}
-setMedia($('vid'),blob,src,'ve','vph');$('res').hidden=true;say('ভিডিও এসেছে',100)});
+const r=await fetch(u).catch(()=>null);if(!r||!r.ok||/text\/html/.test(r.headers.get('content-type')))throw Error('YouTube বা Facebook লিংক শুধু ইনস্টল করা অ্যাপে কাজ করে');blob=await r.blob();blob.name=u.split('?')[0]}
+await open_(blob,src);say('ফাইল এসেছে',100)});
+
+// ছবি/ভিডিও + অডিও → ভিডিও (রিয়েল টাইমে রেকর্ড)
+async function mkVideo(pic,clip,sound){const c=document.createElement('canvas'),x=c.getContext('2d');
+const w=pic?pic.width:clip.videoWidth,h=pic?pic.height:clip.videoHeight,k=Math.min(1,1920/Math.max(w,h));c.width=Math.round(w*k/2)*2;c.height=Math.round(h*k/2)*2;
+const ac=new AudioContext();try{await ac.resume();let buf,node;if(sound)buf=await ac.decodeAudioData(await sound.arrayBuffer());
+const len=buf?buf.duration:+$('dur').value;if(!(len>0))throw Error('সময় দিন');const paint=()=>x.drawImage(pic||clip,0,0,c.width,c.height);paint();
+const s=c.captureStream(30);if(buf){const out=ac.createMediaStreamDestination();node=ac.createBufferSource();node.buffer=buf;node.connect(out);out.stream.getAudioTracks().forEach(t=>s.addTrack(t))}
+const rec=recorder(s);if(clip){clip.muted=true;clip.loop=true;await clip.play()}rec.start();node?.start();const t0=performance.now();
+await new Promise(o=>{const d=()=>{const t=(performance.now()-t0)/1000;paint();say('ভিডিও হচ্ছে, পর্দা খোলা রাখুন',Math.min(100,t/len*100));t>=len||cancel?o():requestAnimationFrame(d)};d()});
+clip?.pause();say(await rec.finish()+' সেভ হয়েছে',100)}finally{ac.close()}}
+function pick(accept,then){const p=$('pick');p.accept=accept;p.value='';p.onchange=()=>p.files[0]&&run(()=>then(p.files[0]));p.click()}
+$('iv').onclick=()=>run(async()=>{if(!img)throw Error('আগে ছবি দিন');await mkVideo(cv)});
+$('im').onclick=()=>{if(img)pick('audio/*',f=>mkVideo(cv,null,f))};
+$('ai').onclick=()=>{const a=$('aud').file;if(a)pick('image/*',async f=>mkVideo(await createImageBitmap(f),null,a))};
+$('av').onclick=()=>{const a=$('aud').file;if(a)pick('video/*',async f=>{const v=document.createElement('video');v.playsInline=true;v.src=URL.createObjectURL(f);await new Promise((o,n)=>{v.onloadeddata=o;v.onerror=()=>n(Error('ভিডিও খোলা গেল না'))});await mkVideo(null,v,a)})};
+// কথা → লেখা: Whisper ফোনেই চলে, মডেল একবার নামে
+let asr,asrName;
+async function toText(el){const[a,b]=range('vs','ve',el);say('অডিও পড়া হচ্ছে',2);const ac=new AudioContext({sampleRate:16000});let buf;try{buf=await ac.decodeAudioData(await el.file.arrayBuffer())}finally{ac.close()}
+const pcm=buf.getChannelData(0).slice(Math.floor(a*16000),Math.floor(b*16000)),name='onnx-community/whisper-'+$('model').value;
+if(asrName!=name){say('মডেল আনা হচ্ছে, প্রথমবার ইন্টারনেট লাগবে',0);const{pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5');
+asr=await pipeline('automatic-speech-recognition',name,{dtype:'q8',progress_callback:p=>{if(p.status=='progress'&&/onnx$/.test(p.file))say('মডেল নামছে',p.progress)}});asrName=name}
+$('txt').value='';$('txw').hidden=false;const step=16000*30;
+for(let i=0;i<pcm.length&&!cancel;i+=step){say('লেখা হচ্ছে, সময় লাগবে',i/pcm.length*100);await new Promise(r=>setTimeout(r,50));const r=await asr(pcm.subarray(i,i+step),{language:$('lang').value,task:'transcribe'});$('txt').value+=r.text.trim()+'\n'}
+say('লেখা তৈরি',100)}
+$('vt').onclick=()=>run(async()=>toText($('vid')));$('at').onclick=()=>run(async()=>toText($('aud')));
+$('tcl').onclick=()=>$('txw').hidden=true;$('tcp').onclick=()=>navigator.clipboard.writeText($('txt').value).then(()=>say('কপি হয়েছে'),()=>{$('txt').select();document.execCommand('copy');say('কপি হয়েছে')});
+$('tsv').onclick=()=>run(async()=>{await save(new Blob([$('txt').value],{type:'text/plain'}),'text.txt');say('সেভ হয়েছে',100)});
 </script>
 <script src="updater.js"></script></html>
