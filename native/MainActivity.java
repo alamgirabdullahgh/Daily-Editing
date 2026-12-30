@@ -60,7 +60,8 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface public void end(String id) {
             try {
                 OutputStream o = os.remove(id);
-                if (o != null) { o.flush(); o.close(); }
+                if (o == null) { toast("সেভ হয়নি"); return; }
+                o.flush(); o.close();
                 String w = where.remove(id);
                 uris.remove(id);
                 toast(w == null ? "✅ ডাউনলোড হয়েছে — Downloads/DailyEditing ফোল্ডারে" : "✅ সেভ হয়েছে: " + w);
