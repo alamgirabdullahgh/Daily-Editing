@@ -54,7 +54,7 @@ json.dump({"video_id": vid, "duration": dur, "lang": lang, "segments": out},
 
 # ভিডিও Release-এ রাখা
 tag = "dub-" + vid
-sh(["gh", "release", "create", tag, "--title", tag, "--notes", "dubbing work file"])
+sh(["gh", "release", "create", tag, "--latest=false", "--title", tag, "--notes", "dubbing work file"])
 r = sh(["gh", "release", "upload", tag, str(mp4), "--clobber"])
 if r.returncode: err("Release-এ ভিডিও রাখা যায়নি: " + r.stderr[-250:])
 
