@@ -43,7 +43,7 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface public void fetch(String url) {
             new Thread(() -> {
                 try {
-                    if (!url.startsWith("https://")) throw new Exception("https লিংক দিন");
+                    if (!url.startsWith("https://")) throw new Exception("Enter an https link");
                     js(-1, "", "");
                     YoutubeDL.getInstance().init(getApplicationContext());
                     FFmpeg.getInstance().init(getApplicationContext());
@@ -68,13 +68,13 @@ public class MainActivity extends BridgeActivity {
                     });
                     File out = null;
                     for (File f : dir.listFiles()) if (out == null || f.length() > out.length()) out = f;
-                    if (out == null) throw new Exception("ভিডিও পাওয়া যায়নি");
+                    if (out == null) throw new Exception("Video not found");
                     js(100, "file://" + out.getAbsolutePath(), "");
                 } catch (Exception e) {
                     String t = String.valueOf(e.getMessage());
                     int i = t.lastIndexOf("ERROR:");
                     if (i >= 0) t = t.substring(i);
-                    js(0, "", "নামানো গেল না: " + (t.length() > 200 ? t.substring(0, 200) : t));
+                    js(0, "", "Download failed: " + (t.length() > 200 ? t.substring(0, 200) : t));
                 }
             }).start();
         }
@@ -94,22 +94,22 @@ public class MainActivity extends BridgeActivity {
                     o = new java.io.FileOutputStream(f); where.put(id, f.getAbsolutePath());
                 }
                 os.put(id, o);
-            } catch (Exception e) { toast("সেভ শুরু করা যায়নি: " + e.getMessage()); }
+            } catch (Exception e) { toast("Could not start saving: " + e.getMessage()); }
         }
         @JavascriptInterface public void chunk(String id, String b64) {
             try { OutputStream o = os.get(id); if (o != null) o.write(Base64.decode(b64, Base64.DEFAULT)); }
-            catch (Exception e) { toast("সেভ করতে সমস্যা: " + e.getMessage()); }
+            catch (Exception e) { toast("Save error: " + e.getMessage()); }
         }
 
         @JavascriptInterface public void end(String id, boolean quiet) {
             try {
                 OutputStream o = os.remove(id);
-                if (o == null) { toast("সেভ হয়নি"); return; }
+                if (o == null) { toast("Not saved"); return; }
                 o.flush(); o.close();
                 String w = where.remove(id);
                 uris.remove(id);
-                if (!quiet) toast(w == null ? "✅ ডাউনলোড হয়েছে — Downloads/DailyEditing ফোল্ডারে" : "✅ সেভ হয়েছে: " + w);
-            } catch (Exception e) { toast("সেভ শেষ করা যায়নি: " + e.getMessage()); }
+                if (!quiet) toast(w == null ? "✅ Downloaded to Downloads/DailyEditing" : "✅ Saved: " + w);
+            } catch (Exception e) { toast("Could not finish saving: " + e.getMessage()); }
         }
 
         

@@ -169,13 +169,13 @@ public class BgUpdater {
     }
 
     static void notice(Context c) {
-        notify(c, 31, "update", "Daily Editing আপডেট", NotificationManager.IMPORTANCE_DEFAULT,
-                "Daily Editing-এর নতুন সংস্করণ এসেছে", "চাপুন — অ্যাপ খুলে আপডেট করুন", openApp(c));
+        notify(c, 31, "update", "Daily Editing update", NotificationManager.IMPORTANCE_DEFAULT,
+                "New version of Daily Editing", "Tap to open the app and update", openApp(c));
     }
 
     static void confirmNotice(Context c, Intent ui) {
-        notify(c, 32, "update", "Daily Editing আপডেট", NotificationManager.IMPORTANCE_DEFAULT,
-                "Daily Editing-এর নতুন সংস্করণ তৈরি", "চাপুন — ইনস্টল নিশ্চিত করুন", ui);
+        notify(c, 32, "update", "Daily Editing update", NotificationManager.IMPORTANCE_DEFAULT,
+                "Daily Editing update is ready", "Tap to confirm install", ui);
     }
 
     static void clearNotice(Context c) {

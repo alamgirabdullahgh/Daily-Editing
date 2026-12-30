@@ -65,9 +65,9 @@ public class UpdateService extends Service {
     private Notification notif(int pct) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-            nm.createNotificationChannel(new NotificationChannel(CH, "অ্যাপ আপডেট", NotificationManager.IMPORTANCE_LOW));
+            nm.createNotificationChannel(new NotificationChannel(CH, "App update", NotificationManager.IMPORTANCE_LOW));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-        b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Daily Editing আপডেট হচ্ছে")
+        b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Updating Daily Editing")
                 .setContentText(pct + "%").setOngoing(true).setOnlyAlertOnce(true).setProgress(100, pct, false);
         return b.build();
     }

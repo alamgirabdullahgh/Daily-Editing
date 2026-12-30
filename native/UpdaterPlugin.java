@@ -77,7 +77,7 @@ public class UpdaterPlugin extends Plugin {
             i.putExtra(Intent.EXTRA_SUBJECT, "Daily Editing");
             i.setClipData(android.content.ClipData.newRawUri(ApkShareProvider.NAME, u));
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            Intent ch = Intent.createChooser(i, "Daily Editing শেয়ার করুন");
+            Intent ch = Intent.createChooser(i, "Share Daily Editing");
             ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(ch);
             call.resolve();

@@ -23,7 +23,7 @@ public class UpdateResultReceiver extends BroadcastReceiver {
                     try {
                         c.startActivity(ui);
                     } catch (Exception e) {
-                        Toast.makeText(c, "নিশ্চিত করার পর্দা খুলল না — আবার চেষ্টা করুন", Toast.LENGTH_LONG).show();
+                        Toast.makeText(c, "Could not open the confirm screen, try again", Toast.LENGTH_LONG).show();
                     }
                 } else {
                     // অ্যাপ সামনে নেই: ব্যাকগ্রাউন্ড থেকে পর্দা খোলা যায় না, তাই নোটিফিকেশন
@@ -34,7 +34,7 @@ public class UpdateResultReceiver extends BroadcastReceiver {
             String m = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             BgUpdater.sp(c).edit().putBoolean("inst_pending", true).remove("reopen").apply();
             if (i.getBooleanExtra("silent", false)) BgUpdater.noteSilentFail(c);
-            if (BgUpdater.fg) Toast.makeText(c, "আপডেট হয়নি: " + (m == null ? "" : m), Toast.LENGTH_LONG).show();
+            if (BgUpdater.fg) Toast.makeText(c, "Update failed: " + (m == null ? "" : m), Toast.LENGTH_LONG).show();
         }
     }
 }

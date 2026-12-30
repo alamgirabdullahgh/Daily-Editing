@@ -6,3 +6,4 @@ APK: .github/workflows/build-apk.yml → Releases; আপডেট কোড dai
 ধাপ ৪: ওসিআরের হুবহু ধাঁচে এক-পর্দার বিন্যাস; অ্যাপে YouTube/Facebook লিংক (youtubedl-android 0.18.1)। ফোনে পরীক্ষা বাকি।
 বাকি: ভিডিওতে লেখা ও সাবটাইটেল, ঘোরানো/ক্রপ; অডিওর নয়েজ কমানো; ছবির লেয়ার, টেনে ক্রপ, আনডু, ব্যাকগ্রাউন্ড মোছা; টাইমলাইন।
 ধাপ ৫: ওসিআর-ধাঁচের একটিই হোম পর্দা; ফাইল অনুযায়ী ৩টি ইংরেজি বাটন; Reset; বাকি সেটিং ⚙️ অপশনে। কথা→লেখা: Whisper (transformers.js, ফোনেই) — ফোনে পরীক্ষা বাকি।
+Step 5 (2026-12-31): one home screen like Daily OCR, all-English UI, 3 buttons that change with video/image/audio, Reset, speech-to-text (Whisper on device). Tested in desktop Chromium except speech-to-text; phone test pending.

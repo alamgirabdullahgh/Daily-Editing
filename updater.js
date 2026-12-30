@@ -28,7 +28,7 @@ function drUpdater(){
   busy=true;label();btn.disabled=true;btn.classList.add("busy");fl.hidden=false;t0=Date.now();setP(0);
   let h=null;try{h=await P.addListener("progress",e=>setP(e.pct))}catch(e){}
   try{await P.install({url:nw.url});setP(100,"Installing…");setTimeout(idle,60000)}
-  catch(e){idle();toast("ব্যর্থ — আবার চাপুন")}
+  catch(e){idle();toast("Failed, tap again")}
   if(h&&h.remove)try{h.remove()}catch(e){}};
  btn.onclick=()=>go(false);
  document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;
