@@ -33,7 +33,32 @@ public class MainActivity extends BridgeActivity {
     @Override public void onPause() { BgUpdater.fg = false; super.onPause(); }
     @Override public void onResume() { super.onResume(); BgUpdater.fg = true; BgUpdater.clearNotice(this); }
     private void toast(String t) { runOnUiThread(() -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show()); }
+    private void js(int p, String path, String err) {
+        runOnUiThread(() -> getBridge().getWebView().evaluateJavascript("drFetch(" + p + "," + org.json.JSONObject.quote(path) + "," + org.json.JSONObject.quote(err) + ")", null));
+    }
     private class Dl {
+        @JavascriptInterface public void fetch(String url) {
+            new Thread(() -> {
+                try {
+                    if (!url.startsWith("https://")) throw new Exception("https লিংক দিন");
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    c.setConnectTimeout(20000); c.setReadTimeout(30000);
+                    String type = String.valueOf(c.getContentType());
+                    if (c.getResponseCode() != 200 || type.startsWith("text/")) throw new Exception("এটা ভিডিও ফাইলের সরাসরি লিংক নয়");
+                    File f = new File(getCacheDir(), "link.mp4");
+                    long len = c.getContentLengthLong(), n = 0; int last = -2;
+                    try (java.io.InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(f)) {
+                        byte[] buf = new byte[65536]; int r;
+                        while ((r = in.read(buf)) > 0) {
+                            o.write(buf, 0, r); n += r;
+                            int p = len > 0 ? (int) (n * 100 / len) : -1;
+                            if (p != last) { last = p; js(p, "", ""); }
+                        }
+                    }
+                    js(100, "file://" + f.getAbsolutePath(), "");
+                } catch (Exception e) { js(0, "", "নামানো গেল না: " + e.getMessage()); }
+            }).start();
+        }
         private final java.util.Map<String, java.io.OutputStream> os = new java.util.HashMap<>();
         private final java.util.Map<String, String> where = new java.util.HashMap<>();
         private final java.util.Map<String, android.net.Uri> uris = new java.util.HashMap<>();

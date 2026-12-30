@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ["index.html","updater.js","native/**",".github/workflows/build-apk.yml"]
+    paths: ["index.html","updater.js","native/**", "assets/**",".github/workflows/build-apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,13 +21,23 @@ jobs:
       - name: Build
         run: |
           rm -rf node_modules package.json package-lock.json android
-          mkdir www && cp index.html updater.js www/
+          mkdir www && cp index.html updater.js assets/lame.min.js assets/icon.png www/
           echo '{"appId":"com.dailyediting.studio","appName":"Daily Editing","webDir":"www"}' > capacitor.config.json
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android && npx cap sync android
           test -n "$KEYSTORE_B64" || { echo "KEYSTORE_B64 missing"; exit 1; }
           echo "$KEYSTORE_B64" | base64 -d > android/app/de.keystore
+          pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import glob
+          i=Image.open('assets/icon.png'); f=Image.open('assets/fg.png')
+          for p in glob.glob('android/app/src/main/res/mipmap-*/ic_launcher*.png'):
+              (f if 'foreground' in p else i).resize(Image.open(p).size).save(p)
+          p='android/app/src/main/res/values/ic_launcher_background.xml'; s=open(p).read()
+          open(p,'w').write(s.replace('#FFFFFF','#0A5240'))
+          PY
           cp native/*.java android/app/src/main/java/com/dailyediting/studio/
           sed -i "s/minSdkVersion = 22/minSdkVersion = 26/" android/variables.gradle
           python3 - <<'PY'
