@@ -207,11 +207,12 @@ $('av').onclick=()=>{const a=$('aud').file;if(a)pick('video/*',async f=>{const v
 // কথা → লেখা: Whisper ফোনেই চলে, মডেল একবার নামে
 let asr,asrName;
 async function toText(el){const[a,b]=range('vs','ve',el);say('Reading audio',2);const ac=new AudioContext({sampleRate:16000});let buf;try{buf=await ac.decodeAudioData(await el.file.arrayBuffer())}finally{ac.close()}
-const pcm=buf.getChannelData(0).slice(Math.floor(a*16000),Math.floor(b*16000)),name='onnx-community/whisper-'+$('model').value;
+const pcm=buf.getChannelData(0).slice(Math.floor(a*16000),Math.floor(b*16000)),bn=$('lang').value=='bengali',name='onnx-community/whisper-'+(bn?'large-v3-turbo':$('model').value);
+if(bn&&asrName!=name&&!localStorage.bnOk){if(!confirm('Bangla needs a large model: about 870 MB, downloaded once. Use Wi-Fi. It is slow and may fail on some phones. Continue?')){say('Cancelled',0);return}}
 if(asrName!=name){say('Loading model, internet needed the first time',0);const{pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5');
-asr=await pipeline('automatic-speech-recognition',name,{dtype:'q8',progress_callback:p=>{if(p.status=='progress'&&/onnx$/.test(p.file))say('Downloading model',p.progress)}});asrName=name}
+asr=await pipeline('automatic-speech-recognition',name,{dtype:bn?{encoder_model:'q4',decoder_model_merged:'q8'}:'q8',progress_callback:p=>{if(p.status=='progress'&&/onnx$/.test(p.file))say('Downloading model',p.progress)}});asrName=name;if(bn)localStorage.bnOk=1}
 $('txt').value='';$('txw').hidden=false;const step=16000*30;
-for(let i=0;i<pcm.length&&!cancel;i+=step){say('Transcribing, please wait',i/pcm.length*100);await new Promise(r=>setTimeout(r,50));const r=await asr(pcm.subarray(i,i+step),{language:$('lang').value,task:'transcribe'});$('txt').value+=r.text.trim()+'\n'}
+for(let i=0;i<pcm.length&&!cancel;i+=step){say('Transcribing, please wait',i/pcm.length*100);await new Promise(r=>setTimeout(r,50));const r=await asr(pcm.subarray(i,i+step),{language:{bengali:'bn',english:'en',arabic:'ar'}[$('lang').value],task:'transcribe'});$('txt').value+=r.text.trim()+'\n'}
 say('Text ready',100)}
 $('vt').onclick=()=>run(async()=>toText($('vid')));$('at').onclick=()=>run(async()=>toText($('aud')));
 $('tcl').onclick=()=>$('txw').hidden=true;$('tcp').onclick=()=>navigator.clipboard.writeText($('txt').value).then(()=>say('Copied'),()=>{$('txt').select();document.execCommand('copy');say('Copied')});
