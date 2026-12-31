@@ -215,10 +215,14 @@ if(!localStorage.sendOk){if(!confirm('The audio will be sent to Google Gemini. O
 const[a,b]=range('vs','ve',el);say('Reading audio',2);const ac=new AudioContext({sampleRate:16000});let buf;try{buf=await ac.decodeAudioData(await el.file.arrayBuffer())}finally{ac.close()}
 const pcm=buf.getChannelData(0).slice(Math.floor(a*16000),Math.floor(b*16000)),step=16000*300;$('txt').value='';
 for(let i=0;i<pcm.length&&!cancel;i+=step){say('Transcribing online',Math.max(5,i/pcm.length*100));
-const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({generationConfig:{temperature:0},contents:[{parts:[{text:'Transcribe the speech word for word in its original language and native script (Bengali speech in Bengali script). Do not translate. Return only the transcript. If there is no speech, return nothing.'},{inlineData:{mimeType:'audio/mp3',data:await mp3b64(pcm.subarray(i,i+step))}}]}]})});
-const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(r.status==429?'Free limit reached, try again later':j.error?.message||'Server error '+r.status);
-const c=j.candidates?.[0];if(!c)throw Error('No answer from Gemini');$('txt').value+=(c.content?.parts||[]).map(p=>p.text||'').join('').trim()+'\n';$('txw').hidden=false;
-if(c.finishReason&&c.finishReason!='STOP')throw Error('Transcript may be incomplete ('+c.finishReason+')')}
+const audio={inlineData:{mimeType:'audio/mp3',data:await mp3b64(pcm.subarray(i,i+step))}};
+// আগে ট্রান্সক্রিপশন মডেল (দিনের সীমা বেশি); না পারলে বা খালি দিলে Flash-Lite
+let text='',err;for(const[model,parts]of[['gemini-transcribe-1',[audio]],['gemini-flash-lite-latest',[{text:'Transcribe the speech word for word in its original language and native script (Bengali speech in Bengali script). Do not translate. Return only the transcript. If there is no speech, return nothing.'},audio]]]){
+const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}]})});
+const j=await r.json().catch(()=>({}));if(!r.ok){err=r.status==429?'Free limit reached, try again later':j.error?.message||'Server error '+r.status;continue}
+const c=j.candidates?.[0];if(!c){err='No answer from Gemini';continue}err='';text=(c.content?.parts||[]).map(p=>p.text||'').join('').trim();
+if(c.finishReason&&c.finishReason!='STOP')err='Transcript may be incomplete ('+c.finishReason+')';if(text)break}
+if(text){$('txt').value+=text+'\n';$('txw').hidden=false}if(err)throw Error(err)}
 say($('txt').value.trim()?'Text ready':'No speech found',100)}
 $('vt').onclick=()=>run(async()=>toText($('vid')));$('at').onclick=()=>run(async()=>toText($('aud')));
 $('tcl').onclick=()=>$('txw').hidden=true;$('tcp').onclick=()=>navigator.clipboard.writeText($('txt').value).then(()=>say('Copied'),()=>{$('txt').select();document.execCommand('copy');say('Copied')});
