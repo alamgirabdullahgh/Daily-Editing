@@ -11,3 +11,4 @@ Speech-to-text (2026-12-31): whisper base/small write Bengali in Urdu or Devanag
 2026-12-31: owner approved online speech-to-text. Replaced on-device Whisper with Gemini (gemini-flash-latest); user's own API key kept only on the phone, never in the repo. Tested with a mocked server only.
 2026-12-31: transcription tries gemini-transcribe-1 first (free: 300 requests/day per Google's rate-limit page), then gemini-flash-lite-latest. Mock-tested only.
 2026-12-31: owner rejected the API-key approach (not unlimited). Removed Gemini; back to on-device Whisper (v1.0.11 code). Do not re-add an API key system.
+Step 6 (2027-01-02): speech-to-text is now TinyASR (Apache-2.0, assets/tinyasr/, asr.js) with tinylid auto language detection; runs automatically when a video/audio file is added. Replaces Whisper. Phone test pending.

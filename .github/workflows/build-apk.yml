@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ["index.html","updater.js","native/**", "assets/**",".github/workflows/build-apk.yml"]
+    paths: ["index.html","asr.js","updater.js","native/**", "assets/**",".github/workflows/build-apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: |
           rm -rf node_modules package.json package-lock.json android
-          mkdir www && cp index.html updater.js assets/lame.min.js assets/icon.png assets/*.woff2 www/
+          mkdir www && cp index.html asr.js updater.js assets/tinyasr/* assets/lame.min.js assets/icon.png assets/*.woff2 www/
           echo '{"appId":"com.dailyediting.studio","appName":"Daily Editing","webDir":"www"}' > capacitor.config.json
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
